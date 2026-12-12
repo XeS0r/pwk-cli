@@ -8,7 +8,7 @@ the configuration file and the session file may still change between minor versi
 The release workflow publishes the section of the tagged version as the release notes.
 Until a version is released its heading reads `Unreleased` instead of a date.
 
-## [Unreleased]
+## [0.2.1] - 2026-12-12
 
 ### Security
 
@@ -110,6 +110,6 @@ locally.
 - Release packages are not code-signed; check them against `SHA256SUMS` and their build
   provenance.
 
-[Unreleased]: https://github.com/XeS0r/pwk-cli/compare/v0.2.0...HEAD
+[0.2.1]: https://github.com/XeS0r/pwk-cli/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/XeS0r/pwk-cli/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/XeS0r/pwk-cli/releases/tag/v0.1.0

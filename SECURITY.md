@@ -77,7 +77,7 @@ This narrows, but does not close, the window for core dumps and swap.
 `pwk` decrypts vault passwords with your RSA private key. Versions up to 0.2.0 used
 `rsa` 0.9, which has a timing side channel in private-key operations, the "Marvin
 attack" ([RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071.html)),
-and the dependency audit ignored that advisory. `pwk` now uses `rsa` 0.10, the release
+and the dependency audit ignored that advisory. `pwk` 0.2.1 uses `rsa` 0.10, the release
 the advisory names as fixed: constant-time big-number arithmetic and blinding, and
 PKCS#1 v1.5 decryption with implicit rejection, which answers a bad padding with
 pseudo-random bytes instead of an error. The audit (`checks.audit`) no longer ignores
