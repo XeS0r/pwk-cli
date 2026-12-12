@@ -8,6 +8,23 @@ the configuration file and the session file may still change between minor versi
 The release workflow publishes the section of the tagged version as the release notes.
 Until a version is released its heading reads `Unreleased` instead of a date.
 
+## [Unreleased]
+
+### Security
+
+- RSA decryption no longer has the "Marvin attack" timing side channel
+  ([RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071.html)): `rsa` is
+  updated from 0.9 to 0.10, which is constant-time and decrypts PKCS#1 v1.5 with
+  implicit rejection. The dependency audit no longer ignores the advisory, so projects
+  that depend on pwk pass `cargo deny check advisories` and `cargo audit` again.
+- A vault password that does not decrypt to a plausible key string (at least 16
+  printable ASCII characters) is refused with "decryption failed" instead of being used,
+  so a corrupted `masterKeyEncrypted` can no longer lead to item keys encrypted with a
+  wrong vault password. Before, a vault password that was not UTF-8 was reported as
+  malformed.
+- `serde_json` is updated to 1.0.157 for RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+  RUSTSEC-2026-0659, which the updated advisory database reports.
+
 ## [0.2.0] - 2026-11-23
 
 ### Added
@@ -93,5 +110,6 @@ locally.
 - Release packages are not code-signed; check them against `SHA256SUMS` and their build
   provenance.
 
+[Unreleased]: https://github.com/XeS0r/pwk-cli/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/XeS0r/pwk-cli/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/XeS0r/pwk-cli/releases/tag/v0.1.0

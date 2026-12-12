@@ -29,7 +29,8 @@ percent-encoding = "2.3"
 rand = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-native-roots"] }
 rpassword = "7.3"
-rsa = { version = "0.9", features = ["sha2", "pem"] }
+# 0.10: constant-time private-key operations (RUSTSEC-2023-0071), PKCS#1 v1.5 opt-in.
+rsa = { version = "0.10", features = ["pkcs1v15"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha1 = "0.10"

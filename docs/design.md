@@ -189,6 +189,10 @@ $XDG_STATE_HOME/pwk/<profile>/session.json   mode 0600, directory 0700
 - `attachment add` checks the file size (5 MiB) before reading the file.
 - Master password and tokens are read from the terminal without echo, or from stdin with
   the `--…-stdin` flags; never from command line arguments.
-- `rsa` has a known timing side channel (RUSTSEC-2023-0071); it matters for a server
-  decrypting attacker-chosen ciphertexts, not for a local client. Documented in
-  SECURITY.md and allowed in the audit check.
+- RSA is `rsa` 0.10 (pure Rust, constant-time private-key operations; fixes
+  RUSTSEC-2023-0071, see SECURITY.md). PKCS#1 v1.5 decryption uses implicit rejection
+  and never fails on bad padding, so vault passwords go through
+  `PrivateKey::decrypt_key`, which checks that the result is a key string. `aws-lc-rs`
+  was considered and rejected: it refuses RSA keys under 2048 bits (the Passwork fixture
+  keys are 1024-bit) and needs CMake and a C toolchain, which the static release build
+  and the macOS cross-check of `pwk-crypto` avoid. `ring` cannot decrypt RSA.

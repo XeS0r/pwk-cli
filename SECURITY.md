@@ -72,19 +72,20 @@ What `pwk` protects, and what it does not. The details are in
 Secrets are kept in buffers that are zeroed when dropped and never printed by `Debug`.
 This narrows, but does not close, the window for core dumps and swap.
 
-## Accepted advisory: RUSTSEC-2023-0071
+## RSA and the Marvin attack (RUSTSEC-2023-0071)
 
-The `rsa` crate has a timing side channel in RSA decryption, the "Marvin attack"
-([RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071.html)); there is
-no fixed release yet. `pwk` uses `rsa` to decrypt vault passwords with your private key,
-and the dependency audit (`checks.audit`) ignores this advisory on purpose:
+`pwk` decrypts vault passwords with your RSA private key. Versions up to 0.2.0 used
+`rsa` 0.9, which has a timing side channel in private-key operations, the "Marvin
+attack" ([RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071.html)),
+and the dependency audit ignored that advisory. `pwk` now uses `rsa` 0.10, the release
+the advisory names as fixed: constant-time big-number arithmetic and blinding, and
+PKCS#1 v1.5 decryption with implicit rejection, which answers a bad padding with
+pseudo-random bytes instead of an error. The audit (`checks.audit`) no longer ignores
+any advisory.
 
-- The attack needs an **oracle**: a service that decrypts many ciphertexts an attacker
-  chooses and lets the attacker time each decryption, typically over a network.
-- `pwk` is a local client. It decrypts only the vault keys your own server sends for
-  your own account, a handful per command, and answers nobody. An attacker who could
-  feed it chosen ciphertexts would already control your server or your machine, and with
-  that the data the attack would reveal.
-
-If `pwk` ever decrypts data on behalf of someone else, or `rsa` publishes a
-constant-time release, this exception is revisited.
+PKCS#1 v1.5 stays because Passwork needs it: vault passwords encrypted for 1024-bit keys
+do not fit into OAEP-SHA-256, and the official Python client encrypts them with PKCS#1
+v1.5 (docs/protocol.md). Since implicit rejection never fails, `pwk` accepts a decrypted
+vault password only if it looks like one (at least 16 printable ASCII characters), so a
+corrupted or forged ciphertext cannot become a vault password that new item keys are
+encrypted with.

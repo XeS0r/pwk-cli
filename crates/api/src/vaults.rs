@@ -65,10 +65,10 @@ impl Client {
             return self.vault_password(vault_id);
         };
         let keys = self.user_keys()?;
-        let bytes = keys.private_key.decrypt(enc)?;
-        let text = std::str::from_utf8(&bytes)
-            .map_err(|_| pwk_crypto::Error::Malformed("vault password is not UTF-8"))?;
-        let pw = SecretString::new(text.to_owned());
+        // decrypt_key, not decrypt: a vault password that is not a key string (implicit
+        // rejection of a bad PKCS#1 v1.5 ciphertext) must not be cached or used to
+        // encrypt new item keys.
+        let pw = keys.private_key.decrypt_key(enc)?;
         self.cache_vault_password(vault_id, &pw);
         Ok(pw)
     }

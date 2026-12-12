@@ -228,15 +228,13 @@
               SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
             }
           );
-          # Known vulnerabilities in Cargo.lock. RUSTSEC-2023-0071 (Marvin attack on
-          # `rsa`) is accepted: it needs a server that decrypts attacker-chosen
-          # ciphertexts, pwk only decrypts its own data (SECURITY.md).
+          # Known vulnerabilities in Cargo.lock.
           audit = craneLib.cargoAudit {
             inherit src advisory-db version;
             pname = "pwk";
             # --no-yanked: that check needs the crates.io index, and the build has no
             # network.
-            cargoAuditExtraArgs = "--no-yanked --ignore RUSTSEC-2023-0071";
+            cargoAuditExtraArgs = "--no-yanked";
           };
         }
         # macOS code paths are cfg'd out on Linux; type-check and lint them for

@@ -90,6 +90,51 @@ fn public_key_matches_and_round_trips() {
 }
 
 #[test]
+fn decrypt_key_checks_the_vault_password() {
+    let key = private_key();
+    let item = fixture("encrypted_item_response.json");
+    let enc = str_at(&item, "/vaultMasterKeyEncrypted");
+    // The fixture (PKCS#1 v1.5) and our own encryption (OAEP or PKCS#1 v1.5 by length).
+    let vault_password = key.decrypt_key(enc).unwrap();
+    assert_eq!(vault_password.as_bytes(), &key.decrypt(enc).unwrap()[..]);
+    let generated = pwk_crypto::generate_key();
+    for text in [&generated[..], &generated[..40]] {
+        let cipher = key.public_key().encrypt(text.as_bytes()).unwrap();
+        assert_eq!(*key.decrypt_key(&cipher).unwrap(), text);
+    }
+
+    // Not a key string: too short, not printable ASCII.
+    for text in [
+        &b"short"[..],
+        b"0123456789abcde\x00",
+        "ünïcödé-ünïcödé-".as_bytes(),
+    ] {
+        let cipher = key.public_key().encrypt(text).unwrap();
+        assert_eq!(&key.decrypt(&cipher).unwrap()[..], text);
+        assert!(matches!(key.decrypt_key(&cipher), Err(Error::Decrypt)));
+    }
+}
+
+#[test]
+fn invalid_padding_is_rejected_implicitly() {
+    use base64::Engine as _;
+    let b64 = base64::engine::general_purpose::STANDARD;
+    let key = private_key();
+    let item = fixture("encrypted_item_response.json");
+    let enc = str_at(&item, "/vaultMasterKeyEncrypted");
+    // A ciphertext of the right length that is valid for neither padding: PKCS#1 v1.5
+    // implicit rejection answers with deterministic pseudo-random bytes, not an error, so
+    // only decrypt_key, which checks the result, refuses it.
+    let mut ciphertext = b64.decode(enc).unwrap();
+    *ciphertext.last_mut().unwrap() ^= 1;
+    let tampered = b64.encode(&ciphertext);
+    let synthetic = key.decrypt(&tampered).unwrap();
+    assert_eq!(synthetic, key.decrypt(&tampered).unwrap());
+    assert_ne!(&synthetic[..], &key.decrypt(enc).unwrap()[..]);
+    assert!(matches!(key.decrypt_key(&tampered), Err(Error::Decrypt)));
+}
+
+#[test]
 fn wrong_master_key_is_rejected() {
     let keys = fixture("user_keys_response.json");
     let wrong =

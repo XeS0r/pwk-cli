@@ -136,7 +136,10 @@ trailing bits that do not fill a byte are dropped.
 - `rsa_decrypt(b64)`: RSA-OAEP with SHA-256 and MGF1-SHA-256, no label; on failure fall
   back to PKCS#1 v1.5. Input is standard Base64. The fallback is needed in practice: the
   `vaultMasterKeyEncrypted` of the passwork-python fixtures decrypts only with PKCS#1
-  v1.5.
+  v1.5, because a 100-character vault password does not fit into OAEP-SHA-256 with a
+  1024-bit key. pwk decrypts PKCS#1 v1.5 with implicit rejection (a bad padding yields
+  pseudo-random bytes, not an error) and accepts the result as a vault password only if
+  it is at least 16 printable ASCII characters.
 - `rsa_encrypt(text)`: RSA-OAEP-SHA-256, falling back to PKCS#1 v1.5 when the message is
   too long for OAEP (1024-bit keys); output standard Base64.
 
